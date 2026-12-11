@@ -15,13 +15,16 @@ if str(REPO_ROOT) not in sys.path:
 
 from tokenforge import (  # noqa: E402
     MODEL_PRICING,
+    __version__,
     analyze_events,
     analyze_jsonl_file,
     calculate_call_cost,
     generate_synthetic_trajectory,
     load_custom_pricing,
+    optimize_multi_model_routing,
     render_finops_html,
     resolve_model_rate,
+    simulate_prompt_cache,
 )
 
 
@@ -140,3 +143,39 @@ def test_cli_pricing_analyze_and_benchmark(tmp_path: Path) -> None:
     assert cp_bm.returncode == 0, cp_bm.stderr
     bm = json.loads(cp_bm.stdout)
     assert bm["ok"] is True and bm["throughput_events_per_sec"] >= 50_000.0
+
+
+def test_v110_pure_stdlib_cache_and_routing_optimizer() -> None:
+    import ast
+
+    assert __version__ == "1.1.0"
+    src = (REPO_ROOT / "tokenforge" / "cache_and_routing_optimizer.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    stdlib = set(sys.stdlib_module_names) | {"__future__"}
+    non_stdlib = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".")[0]
+                if top not in stdlib:
+                    non_stdlib.append(top)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            top = node.module.split(".")[0]
+            if top not in stdlib:
+                non_stdlib.append(top)
+    assert non_stdlib == []
+
+    c0 = simulate_prompt_cache(model="claude-sonnet-4-6", turns_per_session=12, cache_hit_rate=0.0)
+    c85 = simulate_prompt_cache(model="claude-sonnet-4-6", turns_per_session=12, cache_hit_rate=0.85)
+    assert c85["session_economics"]["savings_usd"] > c0["session_economics"]["savings_usd"]
+    assert abs(c85["break_even"]["reads_per_write_exact"] - (0.25 / 0.90)) < 1e-3
+
+    rt = optimize_multi_model_routing(tasks_per_day=1000, baseline_model="claude-opus-4-6", session_cap_usd=2.0)
+    assert rt["monthly_economics"]["savings_pct"] > 50.0
+    assert rt["runaway_blast_radius"]["capped_loop_usd"] <= 2.0 + 1e-9
+
+    cp_opt = subprocess.run([sys.executable, "-m", "tokenforge.cli", "optimize-routing", "--json"], cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=20)
+    assert cp_opt.returncode == 0 and json.loads(cp_opt.stdout)["ok"] is True
+
+    cp_st = subprocess.run([sys.executable, "-m", "tokenforge.cli", "self-test"], cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=20)
+    assert cp_st.returncode == 0 and json.loads(cp_st.stdout)["ok"] is True

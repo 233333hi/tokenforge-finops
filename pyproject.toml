@@ -4,16 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tokenforge-finops"
-version = "1.0.0"
-description = "1.1M events/sec zero-dependency AI Agent FinOps log analyzer, 28-model pricing registry & HTML tearsheet generator"
+version = "1.1.0"
+description = "1.1M events/sec zero-dependency AI Agent FinOps analyzer, 28-model registry, Prompt-Cache & Multi-Model Routing Optimizer (MIT Core)"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
-keywords = ["finops", "llm-cost", "ai-agents", "prompt-caching", "openai", "anthropic", "gemini", "mcp"]
+keywords = ["finops", "llm-cost", "ai-agents", "prompt-caching", "model-routing", "openai", "anthropic", "gemini", "mcp"]
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html"
+DevTools = "https://caliperdev.site/devtools.html"
+Repository = "https://github.com/233333hi/tokenforge-finops"
 
 [project.scripts]
 tokenforge = "tokenforge.cli:main"
