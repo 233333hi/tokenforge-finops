@@ -58,8 +58,10 @@ python -m tokenforge.cli benchmark --events 50000
 | **Atomic SQLite WAL Spend Ledger** + non-loopback `0.0.0.0` refusal | — | **Included** |
 | Multi-seat Commercial Licensing & Offline Ed25519 Keys (14-day refund) | MIT | Indie $29 · Pro $79 · Team $199 |
 
-**Stop runaway bills before they hit your API card — Get TokenForge Pro (One-Time Offline License):**  
-[https://lllooo165.itch.io/tokenforge-pro](https://lllooo165.itch.io/tokenforge-pro)
+**Stop runaway bills before they hit your API card — Get TokenForge Pro (Live Paid Checkout):**
+- **Direct Checkout (itch.io):** [https://lllooo165.itch.io/tokenforge-pro](https://lllooo165.itch.io/tokenforge-pro)
+- **Try Live Browser Sandbox:** [https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html](https://caliperdev.site/playgrounds/tokenforge_live_sandbox.html)
+- **Official Storefront & Pricing:** [https://caliperdev.site/pricing.html](https://caliperdev.site/pricing.html)
 
 ## Complete AI Agent Defense Stack (FinOps + Security)
 
